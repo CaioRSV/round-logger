@@ -156,3 +156,4 @@ a.read-only-btn{text-decoration:none;width:fit-content}
 @media(prefers-reduced-motion:reduce){.timer-bar span,.timer-overlay{transition:none}}
 .station-play{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #5a6b3a;border-radius:5px;background:#232a1b;color:#d4f36a;font-size:9px;font-weight:700;letter-spacing:.6px;white-space:nowrap}.station-play:hover{background:#2e3822;border-color:#8aa556}
 .share-link-url{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:9px}.share-link button:disabled{opacity:.5;cursor:wait}
+.ai-create{display:inline-flex;align-items:center;gap:6px;color:#d7d9d4}.ai-create svg{color:#d4f36a}.ai-spin{animation:ai-spin 1s linear infinite}@keyframes ai-spin{to{transform:rotate(360deg)}}@media(max-width:700px){.ai-create{padding:0 9px}}

@@ -11,6 +11,8 @@ import { disciplines, hasCombinations, sparringIntensities } from "@/lib/types"
 
 type SessionEditorProps = {
   session?: Session
+  /** Sessão vinda da geração por IA: abre preenchida, mas é salva como treino novo. */
+  generated?: boolean
   date: string
   onClose: () => void
   onSave: (session: Session) => void
@@ -53,11 +55,11 @@ function cleanExercise(exercise: Exercise): Exercise {
   return { ...exercise, name, notes }
 }
 
-export function SessionEditor({ session, date, onClose, onSave }: SessionEditorProps) {
+export function SessionEditor({ session, generated = false, date, onClose, onSave }: SessionEditorProps) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(session, date))
   const [availableTypes] = useState<ExerciseTypeDefinition[]>(() => loadExerciseTypes())
   const [error, setError] = useState("")
-  const editing = Boolean(session)
+  const editing = Boolean(session) && !generated
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -193,8 +195,8 @@ export function SessionEditor({ session, date, onClose, onSave }: SessionEditorP
       <section className="modal create-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
         <div className="modal-head">
           <div>
-            <div className="section-kicker">{editing ? "EDITAR REGISTRO" : "NOVO REGISTRO"}</div>
-            <h2 id="editor-title">{editing ? "Editar treino" : "Montar um treino"}</h2>
+            <div className="section-kicker">{generated ? "GERADO POR IA · REVISE" : editing ? "EDITAR REGISTRO" : "NOVO REGISTRO"}</div>
+            <h2 id="editor-title">{generated ? "Revisar treino gerado" : editing ? "Editar treino" : "Montar um treino"}</h2>
           </div>
           <button className="icon-btn" type="button" onClick={onClose} aria-label="Fechar">
             <X size={18} />
