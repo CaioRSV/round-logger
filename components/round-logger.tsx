@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Clock3,
   Download,
+  FileJson,
   Dumbbell,
   Flame,
   FolderOpen,
@@ -25,6 +26,7 @@ import {
 } from "lucide-react"
 
 import { BackupModal } from "@/components/backup-modal"
+import { ImportExportDialog } from "@/components/import-export-dialog"
 import { ExerciseTypesView } from "@/components/exercise-types-view"
 import { ProfileModal } from "@/components/profile-modal"
 import { RankDebugSelect, previewWorkouts } from "@/components/rank-debug"
@@ -81,6 +83,7 @@ type Dialog =
   | { type: "share"; session: Session }
   | { type: "delete"; session: Session }
   | { type: "backup" }
+  | { type: "io"; tab: "import" | "export" }
   | { type: "profile" }
   | null
 
@@ -207,6 +210,17 @@ export function RoundLogger() {
     )
   }
 
+  function importSessions(imported: Session[]) {
+    if (imported.length === 0) return
+    setSessions((current) => [...imported, ...current])
+    const first = [...imported].sort((a, b) => a.date.localeCompare(b.date))[0]
+    setSelected(first.date)
+    const d = parseDateKey(first.date)
+    setMonth(new Date(d.getFullYear(), d.getMonth(), 1))
+    setView("Visão geral")
+    setDialog(null)
+  }
+
   function deleteSession(id: string) {
     setSessions((current) => current.filter((session) => session.id !== id))
     setDialog(null)
@@ -250,6 +264,10 @@ export function RoundLogger() {
         >
           <HardDrive size={17} />
           Backup & Cache
+        </button>
+        <button className="nav-item" type="button" onClick={() => setDialog({ type: "io", tab: "import" })}>
+          <FileJson size={17} />
+          Importar / Exportar
         </button>
         <div className="sidebar-bottom">
           <div className="weekly-card">
@@ -528,6 +546,14 @@ export function RoundLogger() {
                 >
                   <HardDrive size={13} /> Backup
                 </button>
+                <button
+                  type="button"
+                  className="cancel-btn"
+                  style={{ display: "inline-flex", alignItems: "center", gap: "6px", height: "32px", padding: "0 10px", fontSize: "10px" }}
+                  onClick={() => setDialog({ type: "io", tab: "import" })}
+                >
+                  <FileJson size={13} /> Importar / Exportar
+                </button>
               </div>
             </div>
             <div className="history-list">
@@ -570,6 +596,13 @@ export function RoundLogger() {
                       >
                         <Upload size={14} /> Importar backup
                       </button>
+                      <button
+                        type="button"
+                        style={{ color: "#a5a99f" }}
+                        onClick={() => setDialog({ type: "io", tab: "import" })}
+                      >
+                        <FileJson size={14} /> Importar treino (.json)
+                      </button>
                     </div>
                   ) : (
                     <button type="button" onClick={() => openCreate()}>
@@ -605,6 +638,16 @@ export function RoundLogger() {
             setProfile(updated)
             saveProfile(updated)
           }}
+        />
+      )}
+      {dialog?.type === "io" && (
+        <ImportExportDialog
+          sessions={sessions}
+          defaultDate={selected}
+          today={todayKey}
+          initialTab={dialog.tab}
+          onImport={importSessions}
+          onClose={() => setDialog(null)}
         />
       )}
       {dialog?.type === "backup" && (

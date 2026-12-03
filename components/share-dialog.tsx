@@ -1,9 +1,10 @@
-import { ArrowUpRight, Check, Copy, Share2, Shield, X } from "lucide-react"
+import { ArrowUpRight, Check, Copy, Download, FileJson, Share2, Shield, X } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { ExerciseIcon } from "@/components/exercise-icon"
 import { formatLongDate, formatShortDate } from "@/lib/dates"
 import { formatCombo, formatVolume, intensityLabels } from "@/lib/format"
+import { downloadText, exportFileName, sessionsToFileText } from "@/lib/session-file"
 import { shareUrl } from "@/lib/share-link"
 import type { Session } from "@/lib/types"
 import { hasCombinations } from "@/lib/types"
@@ -15,6 +16,7 @@ type ShareDialogProps = {
 
 export function ShareDialog({ session, onClose }: ShareDialogProps) {
   const [copied, setCopied] = useState(false)
+  const [jsonCopied, setJsonCopied] = useState(false)
   const [preview, setPreview] = useState(false)
   const [url, setUrl] = useState<string | null>(null)
   const canNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function"
@@ -45,6 +47,16 @@ export function ShareDialog({ session, onClose }: ShareDialogProps) {
       setTimeout(() => setCopied(false), 2200)
     } catch {
       setCopied(false)
+    }
+  }
+
+  async function copyJson() {
+    try {
+      await navigator.clipboard.writeText(sessionsToFileText([session]))
+      setJsonCopied(true)
+      setTimeout(() => setJsonCopied(false), 2200)
+    } catch {
+      setJsonCopied(false)
     }
   }
 
@@ -129,6 +141,14 @@ export function ShareDialog({ session, onClose }: ShareDialogProps) {
             <button className="read-only-btn" type="button" onClick={() => setPreview(true)}>
               <ArrowUpRight size={15} /> Pré-visualizar aqui
             </button>
+            <div className="share-file-actions">
+              <button className="cancel-btn" type="button" onClick={() => downloadText(sessionsToFileText([session]), exportFileName([session]))}>
+                <Download size={14} /> Baixar .json
+              </button>
+              <button className="cancel-btn" type="button" onClick={() => void copyJson()}>
+                {jsonCopied ? <Check size={14} /> : <FileJson size={14} />} {jsonCopied ? "JSON copiado" : "Copiar JSON"}
+              </button>
+            </div>
           </div>
         )}
       </section>
