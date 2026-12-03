@@ -24,7 +24,6 @@ import {
   X,
 } from "lucide-react"
 
-import { AiSessionDialog } from "@/components/ai-session-dialog"
 import { BackupModal } from "@/components/backup-modal"
 import { ExerciseTypesView } from "@/components/exercise-types-view"
 import { ProfileModal } from "@/components/profile-modal"
@@ -78,8 +77,6 @@ const filters: { id: "all" | SessionStatus; label: string }[] = [
 
 type Dialog =
   | { type: "create"; date: string }
-  | { type: "ai"; date: string }
-  | { type: "review-ai"; session: Session }
   | { type: "edit"; session: Session }
   | { type: "share"; session: Session }
   | { type: "delete"; session: Session }
@@ -320,9 +317,6 @@ export function RoundLogger() {
               }}
             >
               <Search size={17} />
-            </button>
-            <button className="cancel-btn ai-create" type="button" onClick={() => setDialog({ type: "ai", date: selected })}>
-              <Sparkles size={15} /> Gerar com IA
             </button>
             <button className="top-create" type="button" onClick={() => openCreate()}>
               <Plus size={16} /> Novo treino
@@ -599,12 +593,6 @@ export function RoundLogger() {
           onUpdate={(patch) => patchExercise(playingSession.id, playingExercise.id, patch)}
           onMarkDone={() => patchExercise(playingSession.id, playingExercise.id, { done: true })}
         />
-      )}
-      {dialog?.type === "ai" && (
-        <AiSessionDialog date={dialog.date} onClose={() => setDialog(null)} onGenerated={(session) => setDialog({ type: "review-ai", session })} />
-      )}
-      {dialog?.type === "review-ai" && (
-        <SessionEditor key={dialog.session.id} session={dialog.session} generated date={dialog.session.date} onClose={() => setDialog(null)} onSave={saveSession} />
       )}
       {dialog?.type === "create" && <SessionEditor date={dialog.date} onClose={() => setDialog(null)} onSave={saveSession} />}
       {dialog?.type === "edit" && <SessionEditor key={dialog.session.id} session={dialog.session} date={dialog.session.date} onClose={() => setDialog(null)} onSave={saveSession} />}
